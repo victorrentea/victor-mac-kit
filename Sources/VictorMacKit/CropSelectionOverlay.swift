@@ -237,6 +237,21 @@ public final class CropSelectionOverlay {
         overlay.toggleMoveLock()
     }
 
+    /// **Give the box under the hand to someone else** (Victor Mac, 2026-12-10: a
+    /// right click during a bare wheel drag turns the crop into the 🔦 glass
+    /// spotlight — *"the selection of the screen for a picture purpose into a
+    /// focus on this"*). The overlay goes with nothing filed, as on Esc, and the
+    /// box it was showing comes back, global Cocoa. Nil unless a first box is
+    /// being dragged (not locked, parked or drawing a destination). Main.
+    public static func handOff() -> NSRect? {
+        guard let overlay = active, overlay.dragging, overlay.movePhase == .none else { return nil }
+        let mouse = overlay.pushed ?? NSEvent.mouseLocation
+        overlay.drag.follow(mouse)
+        let box = overlay.drag.rect(for: mouse)
+        overlay.finish(nil)
+        return box
+    }
+
     /// What the selection is doing, for a caller that shows it elsewhere (Walkie
     /// Talkie's corner hint bar, 2026-10-07). Main thread; `.done` once, last.
     public enum Phase { case selecting, locked, parked, drawing, done }
